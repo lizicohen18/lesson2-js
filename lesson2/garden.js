@@ -59,19 +59,13 @@ function plantCard(p) {
   </div>`
 }
 
-function render() {
-  document.body.innerHTML = `<div style="text-align:center;font-family:Arial">
-    ${plantCard(plant)}
-  </div>`;
-}
-
 function startGame() {
   plant = createPlant(Math.floor(Math.random() * 3) + 1);
   log = "הצמח נזרע! בחרי איך לטפל בו";
   day = 1;
   render();
 }
-startGame();
+
 const roll = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 function water(p) {
@@ -128,11 +122,31 @@ function nextDay(careAction) {
   render();
 }
 
+function getResult() {
+  if (plant.height >= plant.goal) {
+    return "grown";
+  }
+  if (plant.health <= 0) {
+    return "wilted";
+  }
+  return null;
+}
+
 function render() {
-  const title = `יום ${day}`;
-  const controls = `<button onclick="nextDay(water)">💧 השקיה</button>
+  const result = getResult();
+  let title = `יום ${day}`;
+  let controls = `<button onclick="nextDay(water)">💧 השקיה</button>
     <button onclick="nextDay(sun)">☀️ שמש</button>
     <button onclick="nextDay(fertilize)">🧪 דשן (${plant.fertilizer})</button>`;
+
+  if (result === "grown") {
+    title = `${plant.emoji} הצמח גדל! כל הכבוד`;
+    controls = `<button onclick="startGame()">🔄 משחק חדש</button>`;
+  } else if (result === "wilted") {
+    title = `🥀 הצמח נבל`;
+    controls = `<button onclick="startGame()">🔄 משחק חדש</button>`;
+  }
+
   document.body.innerHTML = `<div style="text-align:center;font-family:Arial">
     <h2>${title}</h2>
     ${plantCard(plant)}
@@ -140,6 +154,4 @@ function render() {
     <div>${controls}</div>
   </div>`;
 }
-function getResult() {
-  return null;
-}
+startGame();
