@@ -71,5 +71,48 @@ function startGame() {
   day = 1;
   render();
 }
-
 startGame();
+const roll = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+function water(p) {
+  const growth = roll(p.power - 3, p.power + 3);
+  const prevHeight = p.height;
+  p.height = Math.min(p.goal, p.height + growth);
+  const actualGrowth = p.height - prevHeight;
+  return `💧 ${p.emoji} ${p.name}: השקיה, הצמח גבה ב-${actualGrowth} ס״מ`;
+}
+
+function sun(p) {
+  if (Math.random() < 0.3) {
+    return `☁️ ${p.emoji} ${p.name}: ענן כיסה את השמש, הצמח לא גבה היום`;
+  }
+  const growth = roll(p.power + 5, p.power * 2);
+  const prevHeight = p.height;
+  p.height = Math.min(p.goal, p.height + growth);
+  const actualGrowth = p.height - prevHeight;
+  return `☀️ ${p.emoji} ${p.name}: יום שמשי, הצמח גבה ב-${actualGrowth} ס״מ!`;
+}
+
+function fertilize(p, amount = 30) {
+  if (p.fertilizer === 0) {
+    return `🧪 ${p.emoji} ${p.name}: נגמר הדשן!`;
+  }
+  p.fertilizer -= 1;
+  const prevHealth = p.health;
+  p.health = Math.min(p.maxHealth, p.health + amount);
+  const healed = p.health - prevHealth;
+  return `🧪 ${p.emoji} ${p.name}: דישון, הבריאות עלתה ב-${healed} נקודות`;
+}
+
+function heatWave(p) {
+  const damage = roll(10, 18);
+  p.health = Math.max(0, p.health - damage);
+  return `🔥 גל חום פגע בצמח: ירדו ${damage} נקודות בריאות`;
+}
+
+function caterpillars(p) {
+  const damage = roll(12, 22);
+  p.health = Math.max(0, p.health - damage);
+  return `🐛 זחלים אכלו מהעלים: ${damage} נקודות בריאות`;
+}
+
